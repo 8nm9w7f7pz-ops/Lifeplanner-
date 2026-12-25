@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202d2a">
+<meta name="description" content="Dein persönlicher LifePlanner für Alltag, Aufgaben, Routinen und Finanzen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>LifePlanner</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#202d2a;--muted:#718078;--line:#e1e8e2;--green:#527c61;--pale:#e7efe8;--danger:#b45454;--shadow:0 8px 26px #20352a0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#202d2a;color:white;padding:22px max(18px,calc((100vw - 760px)/2));padding-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#d7e5d8;color:#203b30;display:grid;place-items:center;font-size:23px}
+h1{font-size:23px;margin:0}header p{color:#d3ddd7;margin:4px 0 18px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#34443d;border-radius:13px;padding:12px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#d3ddd7}
+.progress{height:7px;background:#52635a;border-radius:9px;margin-top:14px;overflow:hidden}.progress i{height:100%;display:block;background:#c7dec9;width:0}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#e8ede8;padding:5px;border-radius:14px;position:sticky;top:0;z-index:2}
+.tabs button{border:0;background:transparent;padding:11px 3px;border-radius:10px;color:#53645a;font-weight:650}.tabs button.active{background:white;color:#20352a;box-shadow:var(--shadow)}
+.panel{display:none;padding-top:17px}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+h2{font-size:21px;margin:4px 0 3px}h3{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+label{font-size:13px;color:#526159;font-weight:650;display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:100px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary{background:#527c61;color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:700;width:100%;margin-top:12px}
+button.ghost{border:1px solid var(--line);background:white;color:var(--ink);border-radius:10px;padding:8px 10px}
+.task,.habit,.expense{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:11px 0}.task:last-child,.habit:last-child,.expense:last-child{border:0}
+.task input[type=checkbox],.habit input{width:19px;height:19px;accent-color:#527c61}.tasktext{flex:1;min-width:0}.tasktext.done{text-decoration:line-through;color:#87938b}.tasktext strong{display:block;font-size:15px;overflow-wrap:anywhere}.tasktext small{color:var(--muted)}
+.pill{font-size:11px;padding:4px 8px;border-radius:30px;background:var(--pale);color:#42634c;white-space:nowrap}.pill.high{background:#f8e8e6;color:#a34c45}
+.delete{border:0;background:transparent;color:var(--danger);font-size:19px;padding:4px}
+.bar{height:8px;border-radius:8px;background:#edf1ed;overflow:hidden}.bar i{display:block;height:100%;background:#659c79}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
+@media(max-width:420px){.tabs button{font-size:12px}.grid{gap:7px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✓</div><div><h1>LifePlanner</h1><div style="font-size:11px;letter-spacing:1.5px;color:#c4d3cb">DEIN ALLTAG. DEIN PLAN.</div></div></div>
+ <p>Schritt für Schritt. Ohne Stress. In deinem Tempo.</p>
+ <div class="stats"><div class="stat"><b id="totalTasks">0</b><span>Aufgaben</span></div><div class="stat"><b id="doneTasks">0</b><span>Erledigt</span></div><div class="stat"><b id="percent">0%</b><span>Fortschritt</span></div></div>
+ <div class="progress"><i id="progress"></i></div>
+</header>
+<main>
+ <nav class="tabs">
+  <button class="active" data-tab="today">Heute</button><button data-tab="tasks">Aufgaben</button><button data-tab="habits">Routinen</button><button data-tab="more">Mehr</button>
+ </nav>
+ <section class="panel active" id="today">
+  <h2>Deine Übersicht</h2><div class="muted" id="todayDate"></div>
+  <div class="card"><h3>Tagesfortschritt</h3><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:28px" id="todayPercent">0%</b><span class="muted" id="todayCount">0 von 0 erledigt</span></div><div class="bar"><i id="todayBar"></i></div><p class="muted" id="encourage">Jeder kleine Schritt zählt. Du schaffst das!</p></div>
+  <div class="card"><h3>Deine nächsten Aufgaben</h3><div id="nextTasks"></div><button class="primary" onclick="showTab('tasks')">+ Neue Aufgabe planen</button></div>
+  <div class="card"><h3>Deine Routinen heute</h3><div id="todayHabits"></div></div>
+ </section>
+ <section class="panel" id="tasks">
+  <h2>Aufgaben & Termine</h2><p class="muted">Plane Alltag, Arbeit, Sport und alles, was dir wichtig ist.</p>
+  <div class="card"><h3>Neue Aufgabe</h3>
+   <label for="taskTitle">Was möchtest du erledigen?</label><input id="taskTitle" placeholder="z. B. Mathe lernen, einkaufen …">
+   <div class="grid"><div><label for="taskDate">Datum</label><input id="taskDate" type="date"></div><div><label for="taskTime">Uhrzeit</label><input id="taskTime" type="time" value="09:00"></div></div>
+   <label for="taskCategory">Bereich</label><select id="taskCategory"><option>Alltag</option><option>Arbeit / Schule</option><option>Sport und Fitness</option><option>Persönliche Ziele</option><option>Haushalt</option><option>Schlaf und Routinen</option><option>Ernährung</option><option>Finanzen</option></select>
+   <label for="taskPriority">Priorität</label><select id="taskPriority"><option>Normal</option><option>Hoch</option><option>Niedrig</option></select>
+   <button class="primary" id="addTask">Aufgabe hinzufügen</button>
+  </div>
+  <div class="card"><h3>Deine Aufgabenliste</h3><label for="filter">Bereich filtern</label><select id="filter"><option>Alle</option><option>Alltag</option><option>Arbeit / Schule</option><option>Sport und Fitness</option><option>Persönliche Ziele</option><option>Haushalt</option><option>Schlaf und Routinen</option><option>Ernährung</option><option>Finanzen</option></select><label style="display:flex;align-items:center;gap:8px"><input id="showDone" type="checkbox" style="width:auto"> Erledigte Aufgaben anzeigen</label><div id="taskList"></div></div>
+ </section>
+ <section class="panel" id="habits">
+  <h2>Routinen & Ziele</h2><p class="muted">Baue dir Schritt für Schritt gute Gewohnheiten auf.</p>
+  <div class="card"><h3>Heutige Gewohnheiten</h3><div id="habitList"></div><button class="ghost" id="resetHabits">Tag zurücksetzen</button></div>
+  <div class="card"><h3>Persönliches Ziel</h3><p class="muted">Was möchtest du in nächster Zeit erreichen?</p><textarea id="goal" placeholder="Mein Ziel ist …"></textarea></div>
+  <div class="card"><h3>Ernährung & Mahlzeiten</h3><textarea id="meals" placeholder="Frühstück:&#10;Mittagessen:&#10;Abendessen:&#10;Snacks:"></textarea></div>
+ </section>
+ <section class="panel" id="more">
+  <h2>Dein persönlicher Bereich</h2><p class="muted">Behalte Ausgaben und Notizen im Blick.</p>
+  <div class="card"><h3>Finanzübersicht</h3><label for="budget">Monatliches Budget (€)</label><input id="budget" type="number" min="0" step=".01" value="500"><p style="font-size:28px;font-weight:750;margin:12px 0" id="spent">0,00 €</p><div class="bar"><i id="budgetBar"></i></div><p class="muted" id="remaining"></p>
+   <h3 style="margin-top:20px">Ausgabe hinzufügen</h3><label for="expenseName">Bezeichnung</label><input id="expenseName" placeholder="z. B. Lebensmittel"><label for="expenseAmount">Betrag (€)</label><input id="expenseAmount" type="number" min="0" step=".01" placeholder="0,00"><button class="primary" id="addExpense">Ausgabe erfassen</button><div id="expenseList"></div>
+  </div>
+  <div class="card"><h3>Persönliche Notizen</h3><textarea id="notes" placeholder="Ideen, wichtige Informationen, Gedanken …"></textarea></div>
+  <div class="card"><h3>Datensicherung</h3><p class="muted">Deine Daten bleiben auf diesem Gerät. Exportiere regelmäßig eine Sicherung.</p><button class="ghost" id="exportData">Daten exportieren</button> <label for="importFile">Sicherung wiederherstellen</label><input id="importFile" type="file" accept="application/json"></div>
+ </section>
+ <footer>LifePlanner · Deine persönliche Planungszentrale<br>Deine Einträge werden lokal auf deinem Gerät gespeichert.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const defaults={tasks:[],habits:[{name:"Genug Wasser trinken",done:false},{name:"Morgens aufstehen ohne Snooze",done:false},{name:"Bewegung oder Sport",done:false},{name:"Gesund essen",done:false},{name:"Zimmer aufräumen",done:false},{name:"Abends Handy weglegen",done:false}],expenses:[],goal:"",meals:"",notes:"",budget:"500",habitDay:new Date().toDateString()};
+let data;
+try{data={...defaults,...JSON.parse(localStorage.getItem("lifeplanner-data")||"{}")}}catch{data={...defaults}}
+function save(){localStorage.setItem("lifeplanner-data",JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab))}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("todayDate").textContent=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+$("taskDate").value=new Date().toISOString().slice(0,10);
+$("addTask").onclick=()=>{let title=$("taskTitle").value.trim();if(!title)return alert("Bitte gib eine Aufgabe ein.");data.tasks.push({id:crypto.randomUUID?.()||String(Date.now()),title,date:$("taskDate").value,time:$("taskTime").value,category:$("taskCategory").value,priority:$("taskPriority").value,done:false});$("taskTitle").value="";save()};
+$("filter").onchange=render;$("showDone").onchange=render;
+function taskHTML(t){return `<div class="task"><input type="checkbox" ${t.done?"checked":""} aria-label="Erledigt" onchange="toggleTask('${t.id}')"><div class="tasktext ${t.done?"done":""}"><strong>${esc(t.title)}</strong><small>${esc(t.date||"")} · ${esc(t.time||"")} · ${esc(t.category)}</small></div><span class="pill ${t.priority==="Hoch"?"high":""}">${esc(t.priority)}</span><button class="delete" aria-label="Löschen" onclick="deleteTask('${t.id}')">×</button></div>`}
+window.toggleTask=id=>{let t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()};
+window.deleteTask=id=>{data.tasks=data.tasks.filter(x=>x.id!==id);save()};
+function render(){
+ let done=data.tasks.filter(t=>t.done).length,total=data.tasks.length,pct=total?Math.round(done/total*100):0;
+ $("totalTasks").textContent=total;$("doneTasks").textContent=done;$("percent").textContent=pct+"%";$("progress").style.width=pct+"%";$("todayPercent").textContent=pct+"%";$("todayCount").textContent=`${done} von ${total} erledigt`;$("todayBar").style.width=pct+"%";$("encourage").textContent=pct===100&&total?"Fantastisch! Alles erledigt.":"Jeder kleine Schritt zählt. Du schaffst das!";
+ let pending=data.tasks.filter(t=>!t.done).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $("nextTasks").innerHTML=pending.slice(0,5).map(taskHTML).join("")||'<p class="muted">Keine offenen Aufgaben. Zeit für eine Pause?</p>';
+ let filter=$("filter").value,show=$("showDone").checked;
+ $("taskList").innerHTML=data.tasks.filter(t=>(filter==="Alle"||t.category===filter)&&(show||!t.done)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(taskHTML).join("")||'<p class="muted">Keine passenden Aufgaben vorhanden.</p>';
+ let hc=data.habits.filter(h=>h.done).length;
+ $("habitList").innerHTML=`<p class="muted">${hc} von ${data.habits.length} geschafft</p><div class="bar"><i style="width:${data.habits.length?hc/data.habits.length*100:0}%"></i></div>`+data.habits.map((h,i)=>`<label class="habit"><input type="checkbox" ${h.done?"checked":""} onchange="toggleHabit(${i})"><span>${esc(h.name)}</span></label>`).join("");
+ $("todayHabits").innerHTML=`<p class="muted">${hc} von ${data.habits.length} Gewohnheiten erledigt</p><div class="bar"><i style="width:${data.habits.length?hc/data.habits.length*100:0}%"></i></div>`;
+ let spent=data.expenses.reduce((s,e)=>s+e.amount,0),budget=Number(data.budget)||0;
+ $("spent").textContent=spent.toLocaleString("de-DE",{style:"currency",currency:"EUR"});$("budgetBar").style.width=Math.min(100,budget?spent/budget*100:0)+"%";$("budgetBar").style.background=spent>budget?"#b45454":"#659c79";$("remaining").textContent=(budget-spent).toLocaleString("de-DE",{style:"currency",currency:"EUR"})+" rechnerisch verbleibend";
+ $("expenseList").innerHTML=data.expenses.map((e,i)=>`<div class="expense"><span style="flex:1">${esc(e.name)}</span><b>${e.amount.toLocaleString("de-DE",{style:"currency",currency:"EUR"})}</b><button class="delete" onclick="deleteExpense(${i})">×</button></div>`).join("");
+}
+window.toggleHabit=i=>{data.habits[i].done=!data.habits[i].done;save()};
+window.deleteExpense=i=>{data.expenses.splice(i,1);save()};
+$("resetHabits").onclick=()=>{if(confirm("Alle Routinen für heute zurücksetzen?")){data.habits.forEach(h=>h.done=false);save()}};
+$("addExpense").onclick=()=>{let name=$("expenseName").value.trim(),amount=Number($("expenseAmount").value);if(!name||!Number.isFinite(amount)||amount<=0)return alert("Bitte gib eine Bezeichnung und einen gültigen Betrag ein.");data.expenses.push({name,amount});$("expenseName").value="";$("expenseAmount").value="";save()};
+["goal","meals","notes","budget"].forEach(id=>{$(id).value=data[id]??defaults[id];$(id).addEventListener("input",()=>{data[id]=$(id).value;localStorage.setItem("lifeplanner-data",JSON.stringify(data));if(id==="budget")render()})});
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lifeplanner-sicherung.json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=async e=>{try{let imported=JSON.parse(await e.target.files[0].text());if(!imported||!Array.isArray(imported.tasks)||!Array.isArray(imported.habits))throw Error();data={...defaults,...imported};save();alert("Sicherung wiederhergestellt.")}catch{alert("Diese Datei ist keine gültige LifePlanner-Sicherung.")}e.target.value=""};
+if(data.habitDay!==new Date().toDateString()){data.habits.forEach(h=>h.done=false);data.habitDay=new Date().toDateString();localStorage.setItem("lifeplanner-data",JSON.stringify(data))}
+if("serviceWorker" in navigator && location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body></html>
